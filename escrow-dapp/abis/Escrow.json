@@ -1,0 +1,332 @@
+[
+    {
+        "type": "function",
+        "name": "createDeal",
+        "inputs": [
+            {
+                "name": "seller",
+                "type": "address"
+            },
+            {
+                "name": "arbiter",
+                "type": "address"
+            },
+            {
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "name": "deadline",
+                "type": "uint64"
+            },
+            {
+                "name": "expectedAmount",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "deposit",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "payable"
+    },
+    {
+        "type": "function",
+        "name": "depositToken",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "confirmDelivery",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "sellerClaim",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "challengeClaim",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "finalizeClaim",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "resolveDispute",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            },
+            {
+                "name": "decision",
+                "type": "uint8"
+            },
+            {
+                "name": "buyerAmount",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "deals",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "buyer",
+                "type": "address"
+            },
+            {
+                "name": "seller",
+                "type": "address"
+            },
+            {
+                "name": "arbiter",
+                "type": "address"
+            },
+            {
+                "name": "token",
+                "type": "address"
+            },
+            {
+                "name": "amount",
+                "type": "uint256"
+            },
+            {
+                "name": "expectedAmount",
+                "type": "uint256"
+            },
+            {
+                "name": "deadline",
+                "type": "uint64"
+            },
+            {
+                "name": "claimTime",
+                "type": "uint64"
+            },
+            {
+                "name": "status",
+                "type": "uint8"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "nextDealId",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "CHALLENGE_WINDOW",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint64"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "event",
+        "name": "DealCreated",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256",
+                "indexed": true
+            },
+            {
+                "name": "buyer",
+                "type": "address",
+                "indexed": true
+            },
+            {
+                "name": "seller",
+                "type": "address",
+                "indexed": true
+            },
+            {
+                "name": "arbiter",
+                "type": "address",
+                "indexed": false
+            },
+            {
+                "name": "token",
+                "type": "address",
+                "indexed": false
+            },
+            {
+                "name": "deadline",
+                "type": "uint64",
+                "indexed": false
+            },
+            {
+                "name": "expectedAmount",
+                "type": "uint256",
+                "indexed": false
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "Deposited",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256",
+                "indexed": true
+            },
+            {
+                "name": "amount",
+                "type": "uint256",
+                "indexed": false
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "DeliveryConfirmed",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256",
+                "indexed": true
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "SellerClaimed",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256",
+                "indexed": true
+            },
+            {
+                "name": "claimTime",
+                "type": "uint64",
+                "indexed": false
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "ClaimChallenged",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256",
+                "indexed": true
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "FinalizedToSeller",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256",
+                "indexed": true
+            },
+            {
+                "name": "amount",
+                "type": "uint256",
+                "indexed": false
+            }
+        ]
+    },
+    {
+        "type": "event",
+        "name": "DisputeResolved",
+        "inputs": [
+            {
+                "name": "dealId",
+                "type": "uint256",
+                "indexed": true
+            },
+            {
+                "name": "buyerAmount",
+                "type": "uint256",
+                "indexed": false
+            },
+            {
+                "name": "sellerAmount",
+                "type": "uint256",
+                "indexed": false
+            }
+        ]
+    }
+]
