@@ -290,3 +290,16 @@ Smart contract:
 splits fee automatically
 
 sends fee to treasury address
+
+***
+DApp UX impact (important)
+
+For ERC-20 deals, user flow becomes:
+
+Create Deal (price fixed)
+
+Approve token
+
+Deposit token
+
+Normal escrow flow continues
