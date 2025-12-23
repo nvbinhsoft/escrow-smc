@@ -1,26 +1,26 @@
+# Project Structure
+
 Here’s the structure we’ll use:
 
 ```
 escrow-smc/
 ├─ contracts/
-│  ├─ Escrow.sol              # our main smart contract (MVP)
-│  └─ interfaces/             # (optional later) interfaces for upgrades/integration
+│  ├─ Escrow.sol              # Our main smart contract (MVP)
+│  └─ interfaces/             # (Optional later) interfaces for upgrades/integration
 ├─ scripts/
-│  ├─ deploy.ts               # deploy contract to local/testnet
-│  └─ interact.ts             # (later) demo: create deal, deposit, claim, etc.
+│  ├─ deploy.ts               # Deploy contract to local/testnet
+│  └─ interact.ts             # (Later) demo: create deal, deposit, claim, etc.
 ├─ test/
-│  └─ Escrow.test.ts          # unit tests (critical for safety)
-├─ hardhat.config.ts          # compiler + networks + plugins
-├─ .env                       # private keys / RPC URL (never commit)
+│  └─ Escrow.test.ts          # Unit tests (critical for safety)
+├─ hardhat.config.ts          # Compiler + networks + plugins
+├─ .env                       # Private keys / RPC URL (never commit)
 ├─ package.json
-└─ README.md                  # product docs (we’ll write short docs)
+└─ README.md                  # Product docs (we’ll write short docs)
 ```
-Why this structure works
 
-contracts/ is your “backend core” (but immutable once deployed)
+## Why this structure works
 
-scripts/ is your “ops tooling” (deploy / interact / migrations)
-
-test/ is non-negotiable (smart contracts need stronger testing than typical backend)
-
-.env protects secrets
+*   `contracts/`: Your “backend core” (but immutable once deployed).
+*   `scripts/`: Your “ops tooling” (deploy / interact / migrations).
+*   `test/`: Non-negotiable (smart contracts need stronger testing than typical backend).
+*   `.env`: Protects secrets.

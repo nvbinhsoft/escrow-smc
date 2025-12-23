@@ -1,137 +1,104 @@
-MVP v1 Design — Escrow with Claim + Challenge Window (Practical & Fair)
-The idea (client-friendly)
+# MVP v1 Design — Escrow with Claim + Challenge Window (Practical & Fair)
 
-Buyer deposits funds into escrow.
+## The idea (client-friendly)
 
-If buyer confirms delivery → seller gets paid.
+*   Buyer deposits funds into escrow.
+*   If **buyer confirms delivery** → seller gets paid.
+*   If **buyer disappears** after deadline:
+    1.  Seller can “claim”.
+    2.  Buyer gets a short “challenge window” to object.
+    3.  If no challenge → seller gets paid automatically.
+*   If **buyer challenges** → funds are frozen (dispute state).
 
-If buyer disappears after deadline:
+*(In v1, we’ll stop here. In v2 we add an arbiter to resolve.)*
 
-seller can “claim”
+**Why?** This gives us a real product path: MVP without human operations, later add dispute resolution.
 
-buyer gets a short “challenge window” to object
+---
 
-if no challenge → seller gets paid automatically
+## 1) Roles
+*   **Buyer**: Creates deal + deposits funds.
+*   **Seller**: Delivers off-chain + can claim after deadline.
+*   **(v2) Arbiter**: Resolves disputes.
 
-If buyer challenges → funds are frozen (dispute state).
-(In v1, we’ll stop here. In v2 we add an arbiter to resolve.)
+---
 
-This gives us a real product path: MVP without human operations, later add dispute resolution.
-
-1) Roles
-
-Buyer: creates deal + deposits funds
-
-Seller: delivers off-chain + can claim after deadline
-
-(v2) Arbiter: resolves disputes
-
-2) Deal states (a clean state machine)
-
+## 2) Deal states (a clean state machine)
 We’ll use an enum like:
+*   `Created` — Deal exists, not funded yet.
+*   `Funded` — Buyer deposited ETH.
+*   `Released` — Paid to seller (final).
+*   `Refunded` — Refunded to buyer (final).
+*   `Claimed` — Seller claimed after deadline, waiting for buyer challenge.
+*   `Disputed` — Buyer challenged seller claim (frozen; v2 resolves).
 
-Created — deal exists, not funded yet
+**Why this is good**:
+*   Easy to reason about.
+*   Easy to test.
+*   Prevents invalid actions.
 
-Funded — buyer deposited ETH
+---
 
-Released — paid to seller (final)
-
-Refunded — refunded to buyer (final)
-
-Claimed — seller claimed after deadline, waiting for buyer challenge
-
-Disputed — buyer challenged seller claim (frozen; v2 resolves)
-
-Why this is good:
-
-easy to reason about
-
-easy to test
-
-prevents invalid actions
-
-3) Time rules
-
+## 3) Time rules
 Each deal has:
+*   `deadline`: When work should be delivered.
+*   `challengeWindow`: e.g., 2 days after seller claims.
 
-deadline (when work should be delivered)
+**Rules**:
+*   **Before deadline**: Buyer can release or cancel (depending on funding).
+*   **After deadline**: Seller can claim.
+*   **After claim**: Buyer can challenge until `claimTime + challengeWindow`.
+*   **After challenge window expires** (without challenge): Anyone can finalize payout to seller.
 
-challengeWindow (e.g., 2 days after seller claims)
+---
 
-Rules:
+## 4) Contract functions (API surface)
 
-before deadline: buyer can release or cancel (depending on funding)
+### Deal creation & funding
+*   `createDeal(address seller, uint64 deadline) returns (dealId)`
+*   `deposit(uint256 dealId) payable`
 
-after deadline: seller can claim
+### Normal success path
+*   `confirmDelivery(uint256 dealId)` → Release to seller
 
-after claim: buyer can challenge until claimTime + challengeWindow
+### Cancellation/refund path
+*   `cancelBeforeFunded(uint256 dealId)` (Optional convenience)
+*   `refundAfterDeadline(uint256 dealId)` (Optional rule; we can keep refund only via cancel before funded, or allow refund after a long timeout—let’s keep v1 minimal)
 
-after challenge window expires without challenge: anyone can finalize payout to seller
+### Seller protection (anti-ghosting)
+*   `sellerClaim(uint256 dealId)` → Moves to `Claimed` and starts timer
 
-4) Contract functions (API surface)
-Deal creation & funding
+### Buyer protection
+*   `challengeClaim(uint256 dealId)` → Moves to `Disputed`
 
-createDeal(address seller, uint64 deadline) returns (dealId)
+### Finalization (auto payout)
+*   `finalizeClaim(uint256 dealId)` → After challenge window, pays seller
 
-deposit(uint256 dealId) payable
+---
 
-Normal success path
+## 5) Money rules (very important)
+*   ETH is held by the contract when funded.
+*   Funds can move **only** via state transitions.
+*   Use `Checks-Effects-Interactions` + `ReentrancyGuard` to prevent reentrancy.
 
-confirmDelivery(uint256 dealId) → release to seller
+---
 
-Cancellation/refund path
-
-cancelBeforeFunded(uint256 dealId) (optional convenience)
-
-refundAfterDeadline(uint256 dealId) (optional rule; we can keep refund only via cancel before funded, or allow refund after a long timeout—let’s keep v1 minimal)
-
-Seller protection (anti-ghosting)
-
-sellerClaim(uint256 dealId) → moves to Claimed and starts timer
-
-Buyer protection
-
-challengeClaim(uint256 dealId) → moves to Disputed
-
-Finalization (auto payout)
-
-finalizeClaim(uint256 dealId) → after challenge window, pays seller
-
-5) Money rules (very important)
-
-ETH is held by the contract when funded.
-
-Funds can move only via state transitions.
-
-Use Checks-Effects-Interactions + ReentrancyGuard to prevent reentrancy.
-
-6) Events (for product UI + audit trail)
-
+## 6) Events (for product UI + audit trail)
 We emit events for every important action:
-
-DealCreated(dealId, buyer, seller, deadline)
-
-Deposited(dealId, amount)
-
-DeliveryConfirmed(dealId)
-
-SellerClaimed(dealId, claimTime)
-
-ClaimChallenged(dealId)
-
-FinalizedToSeller(dealId, amount)
-
-Refunded(dealId, amount)
+*   `DealCreated(dealId, buyer, seller, deadline)`
+*   `Deposited(dealId, amount)`
+*   `DeliveryConfirmed(dealId)`
+*   `SellerClaimed(dealId, claimTime)`
+*   `ClaimChallenged(dealId)`
+*   `FinalizedToSeller(dealId, amount)`
+*   `Refunded(dealId, amount)`
 
 This makes it usable in a real app.
 
-7) What MVP v1 will NOT solve (by design)
+---
 
-In Disputed state, the contract will freeze funds.
-No one can steal.
+## 7) What MVP v1 will NOT solve (by design)
+*   In `Disputed` state, the contract will freeze funds. **No one can steal.**
+*   Then in v2 we add: **arbiter can decide refund / pay / split**.
 
-Then in v2 we add:
-
-arbiter can decide refund / pay / split
-
-This matches real products: start safe, then add resolution.
+This matches real products: Start safe, then add resolution.
